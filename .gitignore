@@ -1,0 +1,10 @@
+node_modules
+coverage
+lib
+*.log
+*.tgz
+*.tsbuildinfo
+.DS_Store
+.claude
+.deploy
+.env
