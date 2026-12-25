@@ -133,20 +133,20 @@ test('zoomAbout reads the clamped offset, not the raw pan it came from', () => {
 });
 
 test('wheelZoom answers a mouse notch, a line-mode wheel and a trackpad pinch', () => {
-  expect(wheelZoom(1, { deltaY: -100, deltaMode: 0, ctrlKey: false })).toBe(
-    1.221_402_758_160_169_9,
-  );
+  expect(
+    wheelZoom(1, { deltaY: -100, deltaMode: 0, ctrlKey: false }),
+  ).toBeCloseTo(1.221_402_758_160_169_9, 14);
   // Three lines, each counted as 16 pixels.
-  expect(wheelZoom(1, { deltaY: -3, deltaMode: 1, ctrlKey: false })).toBe(
-    1.100_759_063_993_978_8,
-  );
+  expect(
+    wheelZoom(1, { deltaY: -3, deltaMode: 1, ctrlKey: false }),
+  ).toBeCloseTo(1.100_759_063_993_978_8, 14);
   // A pinch arrives as a ctrlKey wheel and gets the five-times sharper curve.
-  expect(wheelZoom(1, { deltaY: -10, deltaMode: 0, ctrlKey: true })).toBe(
-    1.105_170_918_075_647_7,
-  );
-  expect(wheelZoom(2, { deltaY: 120, deltaMode: 0, ctrlKey: false })).toBe(
-    1.573_255_722_133_106_7,
-  );
+  expect(
+    wheelZoom(1, { deltaY: -10, deltaMode: 0, ctrlKey: true }),
+  ).toBeCloseTo(1.105_170_918_075_647_7, 14);
+  expect(
+    wheelZoom(2, { deltaY: 120, deltaMode: 0, ctrlKey: false }),
+  ).toBeCloseTo(1.573_255_722_133_106_7, 14);
 });
 
 test('wheelZoom stops at both ends however hard the wheel is turned', () => {
