@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest';
 
 import {
+  editedSize,
   effectiveCrop,
   isNeutralEdit,
   isSameEdit,
   withColour,
+  withColours,
   withCrop,
   withStraighten,
   withTurn,
@@ -22,6 +24,32 @@ test('what goes back to its start leaves nothing', () => {
   expect([turned, straightened, coloured]).toStrictEqual([{}, {}, {}]);
   expect(isNeutralEdit(turned)).toBe(true);
   expect(isNeutralEdit({ straighten: 3 })).toBe(false);
+});
+
+test('the corrections are replaced all at once, and nothing else is', () => {
+  const edit = { straighten: 2, colour: { exposure: 0.5, tint: 0.1 } };
+
+  expect(withColours(edit, { saturation: 0, black: 0 })).toStrictEqual({
+    straighten: 2,
+    colour: { saturation: 0 },
+  });
+  expect(withColours(edit, undefined)).toStrictEqual({ straighten: 2 });
+});
+
+test('the photo is measured once turned, straightened and cropped', () => {
+  expect(editedSize({}, size)).toStrictEqual(size);
+  expect(editedSize({ orientation: 6, crop }, size)).toStrictEqual({
+    width: 400,
+    height: 480,
+  });
+  expect(editedSize({ straighten: 10 }, size, true)).toStrictEqual({
+    width: 1321,
+    height: 996,
+  });
+  expect(editedSize({ straighten: 10 }, size)).toStrictEqual({
+    width: 964,
+    height: 642,
+  });
 });
 
 test('a turn keeps the crop on its subject and the colours', () => {

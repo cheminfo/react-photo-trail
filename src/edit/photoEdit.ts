@@ -1,7 +1,13 @@
 import type { ColourEdit, ColourField } from './colour.ts';
 import { isSameColour, readColour } from './colour.ts';
 import type { CropRectangle, PixelSize } from './geometry.ts';
-import { WHOLE_FRAME, fullCrop, isSameCrop } from './geometry.ts';
+import {
+  WHOLE_FRAME,
+  cropPixels,
+  fullCrop,
+  isSameCrop,
+  straightenedSize,
+} from './geometry.ts';
 import type { OrientationChange } from './orientation.ts';
 import {
   composeOrientation,
@@ -47,6 +53,26 @@ export function effectiveCrop(
   if (crop) return crop;
   if (keepCorners) return { ...WHOLE_FRAME };
   return fullCrop(uprightSize(size, orientation), straighten);
+}
+
+/**
+ * Measures the photo a retouch gives.
+ * @param edit - The retouch.
+ * @param size - The photo as stored.
+ * @param keepCorners - Whether a straightened photo without a crop keeps its
+ * empty corners.
+ * @returns Its size, in whole pixels.
+ */
+export function editedSize(
+  edit: PhotoEdit,
+  size: PixelSize,
+  keepCorners = false,
+): PixelSize {
+  const { orientation = 1, straighten = 0 } = edit;
+  const frame = straightenedSize(uprightSize(size, orientation), straighten);
+  const crop = effectiveCrop(edit, size, keepCorners);
+  const { width, height } = cropPixels(frame, crop);
+  return { width, height };
 }
 
 /**
@@ -116,6 +142,19 @@ export function withColour(
   value: number,
 ): PhotoEdit {
   return cleanEdit({ ...edit, colour: { ...edit.colour, [field]: value } });
+}
+
+/**
+ * Replaces every correction of the light and the colours.
+ * @param edit - The retouch.
+ * @param colour - The new corrections, if any.
+ * @returns The new retouch.
+ */
+export function withColours(
+  edit: PhotoEdit,
+  colour: ColourEdit | undefined,
+): PhotoEdit {
+  return cleanEdit({ ...edit, colour });
 }
 
 /**

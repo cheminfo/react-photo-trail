@@ -1,3 +1,4 @@
+import type { AutoColour } from '../edit/autoColour.ts';
 import type { ColourField } from '../edit/colour.ts';
 import type { OrientationChange } from '../edit/orientation.ts';
 
@@ -9,6 +10,9 @@ export interface PhotoEditorLabels {
   turns: Record<EditorTurn, string>;
   straighten: string;
   colours: Record<ColourField, string>;
+  /** Names the row of the corrections worked out from the photo. */
+  autoColours: string;
+  autos: Record<'original' | AutoColour, string>;
   /** Names the button that puts a slider back, from the name of the slider. */
   resetSlider: (label: string) => string;
   hint: string;
@@ -45,6 +49,14 @@ export const EDITOR_LABELS_EN: PhotoEditorLabels = {
     tint: 'Tint',
     black: 'Black point',
   },
+  autoColours: 'Automatic colours',
+  autos: {
+    original: 'Original',
+    faded: 'Faded print',
+    white: 'White balance',
+    contrast: 'Auto contrast',
+    grey: 'Black and white',
+  },
   resetSlider: (label) => `Reset “${label}”`,
   hint: 'Drag on the photo to crop it.',
   size: 'Size of the photo',
@@ -76,6 +88,14 @@ export const EDITOR_LABELS_FR: PhotoEditorLabels = {
     temperature: 'Chaleur',
     tint: 'Teinte',
     black: 'Point noir',
+  },
+  autoColours: 'Couleurs automatiques',
+  autos: {
+    original: 'Original',
+    faded: 'Tirage passé',
+    white: 'Balance des blancs',
+    contrast: 'Contraste auto',
+    grey: 'Noir et blanc',
   },
   resetSlider: (label) => `Remettre « ${label} » à zéro`,
   hint: 'Glissez sur la photo pour la recadrer.',

@@ -21,6 +21,11 @@ export interface RenderOptions {
    * @default false
    */
   keepCorners?: boolean;
+  /**
+   * False leaves the corners a straightening opens transparent, not black.
+   * @default true
+   */
+  fillCorners?: boolean;
 }
 
 /**
@@ -40,6 +45,7 @@ export function renderPhoto(
   options: RenderOptions = {},
 ): void {
   const { isCropped = true, scale = 1, keepCorners } = options;
+  const { fillCorners = true } = options;
   const { orientation = 1, straighten = 0, colour } = edit;
   const width = size.width * scale;
   const height = size.height * scale;
@@ -63,7 +69,7 @@ export function renderPhoto(
   if (!context) throw new Error('this browser cannot draw the photo');
 
   // A JPEG has no transparency: the corners a straightening opens are black.
-  context.fillRect(0, 0, box.width, box.height);
+  if (fillCorners) context.fillRect(0, 0, box.width, box.height);
   context.imageSmoothingQuality = 'high';
   context.translate(frame.width / 2 - box.left, frame.height / 2 - box.top);
   context.rotate((straighten * Math.PI) / 180);

@@ -3,6 +3,8 @@
  * browser previews it with an SVG `feColorMatrix`, a canvas and an image library
  * replay the same numbers, so what is tuned on screen is what gets written.
  */
+import type { ColourLevels, Triple } from './levels.ts';
+import { NEUTRAL_LEVELS, isSameLevels, readLevels } from './levels.ts';
 
 /** Rec.709, the weights a pixel's own luminance is measured with. */
 export const LUMA: Triple = [0.2126, 0.7152, 0.0722];
@@ -12,10 +14,13 @@ const FULL_SCALE = 255;
 /** How far a full swing of temperature or tint pushes a channel. */
 const TRIM = 0.3;
 
-type Triple = [red: number, green: number, blue: number];
-
 /** A correction. Every field is optional, and absent means neutral. */
 export interface ColourEdit {
+  /**
+   * Stretches each channel on its own, before the other corrections.
+   * @default Every channel as it is
+   */
+  levels?: ColourLevels;
   /**
    * Stops: every channel is multiplied by `2 ** exposure`.
    * @default 0
@@ -48,7 +53,8 @@ export interface ColourEdit {
   black?: number;
 }
 
-export type ColourField = keyof ColourEdit;
+/** The corrections that are one number, and have a slider. */
+export type ColourField = Exclude<keyof ColourEdit, 'levels'>;
 
 /** How far each correction may go, in its own units. */
 export const COLOUR_RANGE = {
@@ -60,7 +66,7 @@ export const COLOUR_RANGE = {
   black: 0.25,
 } as const;
 
-const NEUTRAL: Required<ColourEdit> = {
+const NEUTRAL: Record<ColourField, number> = {
   exposure: 0,
   contrast: 0,
   saturation: 1,
@@ -114,7 +120,7 @@ export function isSameColour(
     const value = first?.[field] ?? NEUTRAL[field];
     if (value !== (second?.[field] ?? NEUTRAL[field])) return false;
   }
-  return true;
+  return isSameLevels(first?.levels, second?.levels);
 }
 
 /**
@@ -127,6 +133,8 @@ export function readColour(value: unknown): ColourEdit | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const raw = value as Record<string, unknown>;
   const colour: ColourEdit = {};
+  const levels = readLevels(raw.levels);
+  if (levels) colour.levels = levels;
   for (const field of COLOUR_FIELDS) {
     const given = raw[field];
     if (typeof given !== 'number' || !Number.isFinite(given)) continue;
@@ -148,9 +156,9 @@ export interface ColourTransform {
 }
 
 /**
- * Compiles a correction: warmth, tint and exposure scale the channels,
- * saturation pulls them from their luminance, contrast pivots about the middle
- * grey, and the black point lifts the result.
+ * Compiles a correction: the levels stretch the channels, warmth, tint and
+ * exposure scale them, saturation pulls them from their luminance, contrast
+ * pivots about the middle grey, and the black point lifts the result.
  * @param colour - The correction, if any.
  * @returns The transform, or null when nothing changes.
  */
@@ -160,12 +168,13 @@ export function compileColour(
   if (!colour || isNeutralColour(colour)) return null;
   const { exposure = 0, contrast = 0, saturation = 1 } = colour;
   const { temperature = 0, tint = 0, black = 0 } = colour;
+  const { levels: { low, high } = NEUTRAL_LEVELS } = colour;
   const slope = 2 ** contrast;
   const gain = 2 ** exposure;
   const gains: Triple = [
-    gain * (1 + TRIM * temperature),
-    gain * (1 - TRIM * tint),
-    gain * (1 - TRIM * temperature),
+    (gain * (1 + TRIM * temperature)) / (high[0] - low[0]),
+    (gain * (1 - TRIM * tint)) / (high[1] - low[1]),
+    (gain * (1 - TRIM * temperature)) / (high[2] - low[2]),
   ];
 
   function weight(row: 0 | 1 | 2, column: 0 | 1 | 2): number {
@@ -174,14 +183,19 @@ export function compileColour(
   }
 
   const shift = MIDDLE_GREY * (1 - slope) + black * FULL_SCALE;
-  return {
-    matrix: [
-      [weight(0, 0), weight(0, 1), weight(0, 2)],
-      [weight(1, 0), weight(1, 1), weight(1, 2)],
-      [weight(2, 0), weight(2, 1), weight(2, 2)],
-    ],
-    offset: [shift, shift, shift],
-  };
+  // What the low ends give is taken off, so that they become 0.
+  function offset([red, green, blue]: Triple): number {
+    const lowest = red * low[0] + green * low[1] + blue * low[2];
+    return shift - lowest * FULL_SCALE;
+  }
+
+  const matrix: ColourTransform['matrix'] = [
+    [weight(0, 0), weight(0, 1), weight(0, 2)],
+    [weight(1, 0), weight(1, 1), weight(1, 2)],
+    [weight(2, 0), weight(2, 1), weight(2, 2)],
+  ];
+  const [red, green, blue] = matrix;
+  return { matrix, offset: [offset(red), offset(green), offset(blue)] };
 }
 
 /**

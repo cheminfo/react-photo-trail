@@ -20,7 +20,8 @@ export function sampleSize(size: PixelSize): PixelSize {
 }
 
 /**
- * Counts the values of each channel.
+ * Counts the values of each channel. A transparent pixel is not part of the
+ * picture, and is left out.
  * @param pixels - Red, green, blue and alpha, as a canvas gives them.
  * @returns The three bands.
  */
@@ -29,6 +30,7 @@ export function countBands(pixels: Uint8ClampedArray): Bands {
   const green = new Uint32Array(256);
   const blue = new Uint32Array(256);
   for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] === 0) continue;
     increment(red, pixels[i]);
     increment(green, pixels[i + 1]);
     increment(blue, pixels[i + 2]);

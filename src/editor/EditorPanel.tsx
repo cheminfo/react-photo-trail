@@ -23,7 +23,7 @@ interface EditorPanelProps {
   onTurn: (change: EditorTurn) => void;
   onStraighten: (degrees: number) => void;
   onColour: (field: ColourField, value: number) => void;
-  /** The histogram, above the sliders. */
+  /** The histogram and the automatic colours, above the sliders. */
   children: ReactNode;
 }
 

@@ -32,6 +32,13 @@ test('each channel is counted on its own, without the alpha', () => {
   expect([red[255], red[128]]).toStrictEqual([0, 0]);
 });
 
+test('a transparent pixel is not counted', () => {
+  const pixels = new Uint8ClampedArray([1, 2, 3, 0, 1, 2, 3, 1]);
+  const [red, green, blue] = countBands(pixels);
+
+  expect([red[1], green[2], blue[3]]).toStrictEqual([1, 1, 1]);
+});
+
 test('the peak ignores both ends, and never falls below one', () => {
   const band = new Uint32Array(256);
   band[0] = 1000;

@@ -55,6 +55,26 @@ import 'react-photo-trail/styles/editor.css';
 />;
 ```
 
+The colours are corrected with sliders, or in one press: the editor shows the
+photo with four corrections worked out from it, and the sliders refine the one
+that is picked.
+
+| Correction      | What it is for                                               |
+| --------------- | ------------------------------------------------------------ |
+| Faded print     | A print that turned red or yellow: each channel is stretched |
+| White balance   | A photo in the colour of its light                           |
+| Auto contrast   | A dull photo whose colours are right                         |
+| Black and white | A black and white print that turned yellow                   |
+
+`autoColour` works out the same corrections without the editor:
+
+```ts
+import { autoColour, countBands } from 'react-photo-trail/edit';
+
+// Red, green, blue and alpha, as a canvas gives them.
+const colour = autoColour('faded', countBands(pixels));
+```
+
 The wheel or two fingers zoom. Space and a drag move the photo, Enter saves and
 Escape closes. When `onSave` fails, the message of its error is shown and the
 editor stays open.

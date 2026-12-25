@@ -4,19 +4,22 @@ import { createPortal } from 'react-dom';
 
 import { compileColour } from '../edit/colour.ts';
 import type { PixelSize } from '../edit/geometry.ts';
-import { cropPixels, straightenedSize } from '../edit/geometry.ts';
+import { straightenedSize } from '../edit/geometry.ts';
 import { uprightSize } from '../edit/orientation.ts';
 import type { PhotoEdit } from '../edit/photoEdit.ts';
 import {
+  editedSize,
   effectiveCrop,
   isNeutralEdit,
   isSameEdit,
   withColour,
+  withColours,
   withCrop,
   withStraighten,
   withTurn,
 } from '../edit/photoEdit.ts';
 
+import { AutoColours } from './AutoColours.tsx';
 import { EditorPanel } from './EditorPanel.tsx';
 import { EditorRoom } from './EditorRoom.tsx';
 import { Histogram } from './Histogram.tsx';
@@ -24,6 +27,7 @@ import type { EditorTurn, PhotoEditorLabels } from './labels.ts';
 import { EDITOR_LABELS_EN } from './labels.ts';
 import { useEditorCamera } from './useEditorCamera.ts';
 import { useEditorKeys } from './useEditorKeys.ts';
+import { usePhotoSample } from './usePhotoSample.ts';
 
 export interface PhotoEditorProps {
   /** The original: upright, and without any edit. */
@@ -114,6 +118,7 @@ export function PhotoEditor(props: PhotoEditorProps) {
   const camera = useEditorCamera(room, frame, revision);
   // The photo of the former address does not have the new size.
   const image = loaded?.getAttribute('src') === src ? loaded : null;
+  const sample = usePhotoSample(image, size, edit, keepCorners);
   const canSave = !isBusy && image !== null && !isSameEdit(initial, edit);
 
   async function run(action: () => Promise<void> | void) {
@@ -178,7 +183,7 @@ export function PhotoEditor(props: PhotoEditorProps) {
       />
       <EditorPanel
         edit={edit}
-        result={cropPixels(frame, crop)}
+        result={editedSize(edit, size, keepCorners)}
         labels={labels}
         isBusy={isBusy}
         onTurn={turn}
@@ -190,9 +195,15 @@ export function PhotoEditor(props: PhotoEditorProps) {
         }
       >
         <Histogram
-          image={image}
+          sample={sample}
           transform={transform}
           label={labels.histogram}
+        />
+        <AutoColours
+          sample={sample}
+          colour={colour}
+          labels={labels}
+          onPick={(next) => setEdit((current) => withColours(current, next))}
         />
       </EditorPanel>
       <div className="photo-editor__actions">
