@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/cheminfo/react-photo-trail/compare/v0.1.0...v0.2.0) (2026-12-25)
+
+
+### Features
+
+* correct the colours automatically in the photo editor ([dc55b2d](https://github.com/cheminfo/react-photo-trail/commit/dc55b2deb51535be1e87851373c93c47f2cea04e))
+
 ## 0.1.0 (2026-12-25)
 
 
