@@ -1,6 +1,6 @@
 {
   "name": "react-photo-trail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Photos and GPS tracks on the web: a photo editor, a photo viewer, topographic maps, relief and flights along a track",
   "author": "Luc Patiny",
